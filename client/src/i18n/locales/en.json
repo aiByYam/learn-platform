@@ -65,6 +65,10 @@
     "courseCreateError": "Unable to create the course. Please check the form and try again.",
     "myCourses": "My courses",
     "noCourses": "You have not created any courses yet."
+    ,"sectionTitle": "Section title",
+    "sectionTitleMy": "Myanmar section title (optional)",
+    "addSection": "Add section",
+    "sectionCreateError": "Unable to add this section."
   },
   "theme": {
     "label": "Theme",

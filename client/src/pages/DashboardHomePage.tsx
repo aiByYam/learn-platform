@@ -34,6 +34,7 @@ interface InstructorCourse {
   price: number;
   category: { id: string; name: string; nameMy: string };
   _count: { sections: number; enrollments: number };
+  sections: Array<{ id: string; title: string; titleMy: string | null; orderIndex: number; _count: { lessons: number } }>;
 }
 
 function InstructorCoursesSection() {
@@ -41,6 +42,7 @@ function InstructorCoursesSection() {
   const [form, setForm] = useState({ title: '', subtitle: '', description: '', categoryId: '', level: 'BEGINNER', language: 'en', isFree: true, price: '0' });
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sectionDrafts, setSectionDrafts] = useState<Record<string, { title: string; titleMy: string }>>({});
   const categories = useQuery<{ categories: Array<{ id: string; name: string; nameMy: string }> }>({
     queryKey: ['course-categories'],
     queryFn: () => apiRequest('/api/courses/categories'),
@@ -64,6 +66,22 @@ function InstructorCoursesSection() {
     }
   };
 
+  const createSection = async (courseId: string) => {
+    const draft = sectionDrafts[courseId];
+    if (!draft?.title.trim()) return;
+    setError(null);
+    try {
+      await apiRequest(`/api/courses/${courseId}/sections`, {
+        method: 'POST',
+        body: JSON.stringify({ title: draft.title, titleMy: draft.titleMy || null }),
+      });
+      setSectionDrafts({ ...sectionDrafts, [courseId]: { title: '', titleMy: '' } });
+      await courses.refetch();
+    } catch {
+      setError(t('instructor.sectionCreateError'));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -82,7 +100,7 @@ function InstructorCoursesSection() {
           </form>
         </CardContent>
       </Card>
-      <Card><CardHeader><CardTitle>{t('instructor.myCourses')}</CardTitle></CardHeader><CardContent><div className="space-y-3">{courses.data?.courses.map((course) => <div key={course.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"><div><p className="font-semibold">{course.title}</p><p className="text-xs text-muted-foreground">{course.category.name} · {course._count.sections} sections · {course._count.enrollments} learners</p></div><Badge variant="secondary">{course.status}</Badge></div>)}{!courses.data?.courses.length && !courses.isLoading ? <p className="text-sm text-muted-foreground">{t('instructor.noCourses')}</p> : null}</div></CardContent></Card>
+      <Card><CardHeader><CardTitle>{t('instructor.myCourses')}</CardTitle></CardHeader><CardContent><div className="space-y-4">{courses.data?.courses.map((course) => { const draft = sectionDrafts[course.id] ?? { title: '', titleMy: '' }; return <div key={course.id} className="rounded-lg border border-border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{course.title}</p><p className="text-xs text-muted-foreground">{course.category.name} · {course._count.sections} sections · {course._count.enrollments} learners</p></div><Badge variant="secondary">{course.status}</Badge></div><div className="mt-3 space-y-2">{course.sections.map((section) => <div key={section.id} className="flex items-center justify-between rounded bg-muted/50 px-3 py-2 text-sm"><span>{section.orderIndex}. {section.title}</span><span className="text-xs text-muted-foreground">{section._count.lessons} lessons</span></div>)}</div><div className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"><input value={draft.title} onChange={(e) => setSectionDrafts({ ...sectionDrafts, [course.id]: { ...draft, title: e.target.value } })} placeholder={t('instructor.sectionTitle')} className="h-9 rounded-md border border-input bg-background px-3 text-sm" /><input value={draft.titleMy} onChange={(e) => setSectionDrafts({ ...sectionDrafts, [course.id]: { ...draft, titleMy: e.target.value } })} placeholder={t('instructor.sectionTitleMy')} className="h-9 rounded-md border border-input bg-background px-3 text-sm" /><Button type="button" size="sm" onClick={() => void createSection(course.id)}>{t('instructor.addSection')}</Button></div></div>; })}{!courses.data?.courses.length && !courses.isLoading ? <p className="text-sm text-muted-foreground">{t('instructor.noCourses')}</p> : null}</div></CardContent></Card>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { catalogRepository } from '../repositories/catalog.repository';
 import { studentRepository } from '../repositories/student.repository';
 import { prisma } from '../prisma/client';
 import { AppError } from '../utils/AppError';
-import type { CourseQueryInput, CreateCourseInput } from '../validators/course.validator';
+import type { CourseQueryInput, CreateCourseInput, CreateSectionInput } from '../validators/course.validator';
 
 function makeSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
@@ -24,6 +24,10 @@ export const courseService = {
       orderBy: { createdAt: 'desc' },
       include: {
         category: { select: { id: true, name: true, nameMy: true } },
+        sections: {
+          orderBy: { orderIndex: 'asc' },
+          select: { id: true, title: true, titleMy: true, orderIndex: true, _count: { select: { lessons: true } } },
+        },
         _count: { select: { sections: true, enrollments: true } },
       },
     });
@@ -59,6 +63,20 @@ export const courseService = {
       include: { category: { select: { id: true, name: true, nameMy: true } } },
     });
     return { ...course, price: Number(course.price) };
+  },
+
+  async createSection(instructorId: string, courseId: string, input: CreateSectionInput) {
+    const course = await prisma.course.findFirst({ where: { id: courseId, instructorId } });
+    if (!course) throw AppError.notFound('Course not found', 'COURSE_NOT_FOUND');
+    const last = await prisma.courseSection.findFirst({ where: { courseId }, orderBy: { orderIndex: 'desc' } });
+    return prisma.courseSection.create({
+      data: {
+        courseId,
+        title: input.title,
+        titleMy: input.titleMy || null,
+        orderIndex: input.orderIndex ?? (last?.orderIndex ?? 0) + 1,
+      },
+    });
   },
 
   async getCourseDetailBySlug(slug: string, userId?: string) {

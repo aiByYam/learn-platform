@@ -33,6 +33,13 @@ export const createCourseBodySchema = z.object({
   price: z.coerce.number().min(0).max(100000).default(0),
 });
 
+export const createSectionBodySchema = z.object({
+  title: z.string().trim().min(2).max(160),
+  titleMy: z.string().trim().max(160).optional().nullable(),
+  orderIndex: z.coerce.number().int().min(1).optional(),
+});
+
 export type CourseQueryInput = z.infer<typeof courseQuerySchema>;
 export type CreateReviewInput = z.infer<typeof createReviewBodySchema>;
 export type CreateCourseInput = z.infer<typeof createCourseBodySchema>;
+export type CreateSectionInput = z.infer<typeof createSectionBodySchema>;

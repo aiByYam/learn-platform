@@ -9,6 +9,7 @@ import {
   courseSlugParamSchema,
   createReviewBodySchema,
   createCourseBodySchema,
+  createSectionBodySchema,
 } from '../validators/course.validator';
 
 const router = Router();
@@ -23,6 +24,14 @@ router.post(
   requireApprovedInstructor,
   validateRequest({ body: createCourseBodySchema }),
   courseController.createCourse,
+);
+
+router.post(
+  '/:courseId/sections',
+  authenticate,
+  requireApprovedInstructor,
+  validateRequest({ params: courseIdParamSchema, body: createSectionBodySchema }),
+  courseController.createSection,
 );
 
 router.get(
