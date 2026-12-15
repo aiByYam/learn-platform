@@ -35,9 +35,15 @@ let refreshPromise: Promise<boolean> | null = null;
 
 // In production the browser must call the separately deployed API, not the
 // static Vercel frontend origin. Vite replaces this value at build time.
-const API_BASE_URL =
-  ((import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? '')
-    .replace(/\/$/, '');
+const viteEnv = (import.meta as ImportMeta & {
+  env?: { VITE_API_URL?: string; PROD?: boolean };
+}).env;
+
+// The frontend and API are deployed as separate Vercel projects. Keep local
+// development relative to Vite's proxy, but make the production build usable
+// even when VITE_API_URL was not added in the hosting dashboard.
+const API_BASE_URL = (viteEnv?.VITE_API_URL ||
+  (viteEnv?.PROD ? 'https://learnhub-api-flax.vercel.app' : '')).replace(/\/$/, '');
 
 function apiUrl(path: string): string {
   return `${API_BASE_URL}${path}`;
