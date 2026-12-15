@@ -33,9 +33,19 @@ interface ApiErrorEnvelope {
 
 let refreshPromise: Promise<boolean> | null = null;
 
+// In production the browser must call the separately deployed API, not the
+// static Vercel frontend origin. Vite replaces this value at build time.
+const API_BASE_URL =
+  ((import.meta as ImportMeta & { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL ?? '')
+    .replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`;
+}
+
 async function tryRefreshSession(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = fetch('/api/auth/refresh', {
+    refreshPromise = fetch(apiUrl('/api/auth/refresh'), {
       method: 'POST',
       credentials: 'include',
     })
@@ -58,7 +68,7 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: 'include',
