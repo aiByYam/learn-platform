@@ -1,4 +1,4 @@
-import { InstructorApprovalStatus, RoleName } from '@prisma/client';
+import { CourseStatus, InstructorApprovalStatus, RoleName } from '@prisma/client';
 import { prisma } from '../prisma/client';
 import { roleRepository } from '../repositories/role.repository';
 import { userRepository } from '../repositories/user.repository';
@@ -83,5 +83,29 @@ export const adminService = {
       include: { role: true },
     });
     return toSafeUser(updated);
+  },
+
+  async listCourses(status?: CourseStatus) {
+    const courses = await prisma.course.findMany({
+      where: status ? { status } : undefined,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        instructor: { select: { id: true, fullName: true, username: true, email: true } },
+        category: { select: { id: true, name: true, nameMy: true } },
+        _count: { select: { sections: true, enrollments: true } },
+      },
+    });
+    return courses.map((course) => ({ ...course, price: Number(course.price) }));
+  },
+
+  async setCourseStatus(courseId: string, status: CourseStatus) {
+    const course = await prisma.course.findUnique({ where: { id: courseId } });
+    if (!course) throw AppError.notFound('Course not found', 'COURSE_NOT_FOUND');
+    const updated = await prisma.course.update({
+      where: { id: courseId },
+      data: { status },
+      include: { instructor: { select: { fullName: true } }, category: { select: { name: true } } },
+    });
+    return { ...updated, price: Number(updated.price) };
   },
 };

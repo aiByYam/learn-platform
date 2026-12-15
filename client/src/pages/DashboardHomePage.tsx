@@ -23,6 +23,37 @@ interface AdminUser extends AuthUser {
   counts: { enrollments: number; coursesTaught: number };
 }
 
+interface AdminCourse {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  level: string;
+  language: string;
+  price: number;
+  isFree: boolean;
+  createdAt: string;
+  instructor: { fullName: string; username: string; email: string };
+  category: { name: string; nameMy: string };
+  _count: { sections: number; enrollments: number };
+}
+
+function AdminCoursesSection() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [filter, setFilter] = useState('DRAFT');
+  const courses = useQuery<{ courses: AdminCourse[] }>({
+    queryKey: ['admin', 'courses', filter],
+    queryFn: () => apiRequest(`/api/admin/courses?status=${filter}`),
+  });
+  const moderate = async (courseId: string, status: 'PUBLISHED' | 'ARCHIVED') => {
+    await apiRequest(`/api/admin/courses/${courseId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    await queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] });
+  };
+
+  return <Card><CardHeader><div className="flex flex-wrap items-start justify-between gap-4"><div><CardTitle>{t('admin.courseTitle')}</CardTitle><CardDescription>{t('admin.courseSubtitle')}</CardDescription></div><select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm"><option value="DRAFT">{t('admin.awaitingApproval')}</option><option value="PUBLISHED">{t('admin.published')}</option><option value="ARCHIVED">{t('admin.rejected')}</option></select></div></CardHeader><CardContent>{courses.isLoading ? <p className="py-8 text-center text-sm text-muted-foreground">{t('common.loading')}</p> : <div className="space-y-3">{courses.data?.courses.map((course) => <div key={course.id} className="rounded-lg border border-border p-4"><div className="flex flex-wrap items-start justify-between gap-4"><div><div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{course.title}</p><Badge variant="secondary">{course.status}</Badge></div><p className="mt-1 text-sm text-muted-foreground">{course.category.name} · {course.level} · {course.language.toUpperCase()}</p><p className="mt-1 text-xs text-muted-foreground">{t('admin.submittedBy')} {course.instructor.fullName} (@{course.instructor.username}) · {course.instructor.email}</p><p className="mt-1 text-xs text-muted-foreground">{course._count.sections} {t('admin.sections')} · {course._count.enrollments} {t('admin.enrollments')}</p></div>{course.status === 'DRAFT' ? <div className="flex gap-2"><Button size="sm" onClick={() => void moderate(course.id, 'PUBLISHED')}>{t('admin.approveCourse')}</Button><Button size="sm" variant="outline" onClick={() => void moderate(course.id, 'ARCHIVED')}>{t('admin.rejectCourse')}</Button></div> : null}</div></div>)}{!courses.data?.courses.length ? <p className="py-8 text-center text-sm text-muted-foreground">{t('admin.noCourses')}</p> : null}</div>}</CardContent></Card>;
+}
+
 interface InstructorCourse {
   id: string;
   title: string;
@@ -179,6 +210,10 @@ export function DashboardHomePage() {
 
   if (user.role === 'ADMIN' && searchParams.get('section') === 'users') {
     return <AppShell><div className="mx-auto max-w-7xl space-y-6"><div><h1 className="text-2xl font-bold tracking-tight">{t('admin.title')}</h1><p className="mt-1 text-sm text-muted-foreground">{t('admin.subtitle')}</p></div><AdminUsersSection /></div></AppShell>;
+  }
+
+  if (user.role === 'ADMIN' && searchParams.get('section') === 'courses') {
+    return <AppShell><div className="mx-auto max-w-6xl space-y-6"><div><h1 className="text-2xl font-bold tracking-tight">{t('admin.courseTitle')}</h1><p className="mt-1 text-sm text-muted-foreground">{t('admin.courseSubtitle')}</p></div><AdminCoursesSection /></div></AppShell>;
   }
 
   if (user.role === 'INSTRUCTOR' && searchParams.get('section') === 'courses' && user.instructorStatus === 'APPROVED') {

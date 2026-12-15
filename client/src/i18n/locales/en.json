@@ -44,6 +44,16 @@
     "reject": "Reject",
     "ban": "Ban",
     "unban": "Unban",
+    "courseTitle": "Course Approvals",
+    "courseSubtitle": "Review courses submitted by instructors before publishing them.",
+    "awaitingApproval": "Awaiting approval",
+    "published": "Published",
+    "rejected": "Rejected",
+    "submittedBy": "Submitted by",
+    "sections": "sections",
+    "approveCourse": "Approve course",
+    "rejectCourse": "Reject course",
+    "noCourses": "No courses found.",
     "noUsers": "No users match your filters."
   },
   "instructor": {

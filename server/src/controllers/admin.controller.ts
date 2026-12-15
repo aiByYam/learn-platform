@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { CourseStatus } from '@prisma/client';
 import { adminService } from '../services/admin.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { sendSuccess } from '../utils/response';
@@ -19,5 +20,14 @@ export const adminController = {
   setRole: asyncHandler(async (req: Request, res: Response) => {
     const user = await adminService.setRole(req.user!.id, String(req.params.userId), req.body.role);
     sendSuccess(res, { user }, 200, 'User role updated');
+  }),
+  listCourses: asyncHandler(async (req: Request, res: Response) => {
+    const status = req.query.status as CourseStatus | undefined;
+    const courses = await adminService.listCourses(status);
+    sendSuccess(res, { courses });
+  }),
+  setCourseStatus: asyncHandler(async (req: Request, res: Response) => {
+    const course = await adminService.setCourseStatus(String(req.params.courseId), req.body.status);
+    sendSuccess(res, { course }, 200, req.body.status === 'PUBLISHED' ? 'Course approved' : 'Course rejected');
   }),
 };

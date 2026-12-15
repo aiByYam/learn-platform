@@ -6,6 +6,9 @@ import { validateRequest } from '../middleware/validate';
 import {
   adminUserIdParamSchema,
   adminUsersQuerySchema,
+  adminCourseStatusBodySchema,
+  adminCoursesQuerySchema,
+  adminCourseIdParamSchema,
   instructorApprovalBodySchema,
   userRoleBodySchema,
   userStatusBodySchema,
@@ -14,6 +17,8 @@ import {
 const router = Router();
 router.use(authenticate, authorize('ADMIN'));
 router.get('/users', validateRequest({ query: adminUsersQuerySchema }), adminController.listUsers);
+router.get('/courses', validateRequest({ query: adminCoursesQuerySchema }), adminController.listCourses);
+router.patch('/courses/:courseId/status', validateRequest({ params: adminCourseIdParamSchema, body: adminCourseStatusBodySchema }), adminController.setCourseStatus);
 router.patch('/users/:userId/approval', validateRequest({ params: adminUserIdParamSchema, body: instructorApprovalBodySchema }), adminController.approveInstructor);
 router.patch('/users/:userId/status', validateRequest({ params: adminUserIdParamSchema, body: userStatusBodySchema }), adminController.setActive);
 router.patch('/users/:userId/role', validateRequest({ params: adminUserIdParamSchema, body: userRoleBodySchema }), adminController.setRole);
