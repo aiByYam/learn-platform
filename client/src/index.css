@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Classic Light Mode (#F8FAFC background, Navy Blue primary, Muted Gold accent) */
+    --background: 210 40% 98%;       /* #F8FAFC */
+    --foreground: 222 47% 11%;       /* #0F172A */
+    --card: 0 0% 100%;               /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 215 55% 24%;          /* #1B365D Navy Blue */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 214 32% 91%;        /* #E2E8F0 */
+    --secondary-foreground: 215 55% 24%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 215 16% 47%; /* #64748B */
+    --accent: 43 88% 38%;            /* #B8860B Muted Gold */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 89%;           /* Subtle editorial border */
+    --input: 214 32% 86%;
+    --ring: 215 55% 24%;
+    --radius: 0.625rem;              /* 10px (within 8-12px spec) */
+  }
+
+  .dark {
+    /* Classic Dark Mode (#111827 background, Elevated Slate Surface, Gold accent) */
+    --background: 221 39% 11%;       /* #111827 */
+    --foreground: 210 40% 98%;       /* #F8FAFC */
+    --card: 217 33% 15%;             /* #1A2333 */
+    --card-foreground: 210 40% 98%;
+    --popover: 217 33% 15%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 214 68% 58%;          /* Accessible lightened Navy/Royal Blue */
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 25% 21%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217 25% 19%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 45 65% 52%;            /* #D4AF37 Muted Gold */
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 63% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 217 24% 24%;
+    --input: 217 24% 24%;
+    --ring: 45 65% 52%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html[lang='en'] body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html[lang='my'] body {
+    font-family: 'Noto Sans Myanmar', 'Inter', system-ui, sans-serif;
+    line-height: 1.75;
+  }
+}
