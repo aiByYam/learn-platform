@@ -1,17 +1,29 @@
 import { Router } from 'express';
 import { courseController } from '../controllers/course.controller';
 import { authenticate, optionalAuthenticate } from '../middleware/auth';
+import { requireApprovedInstructor } from '../middleware/rbac';
 import { validateRequest } from '../middleware/validate';
 import {
   courseIdParamSchema,
   courseQuerySchema,
   courseSlugParamSchema,
   createReviewBodySchema,
+  createCourseBodySchema,
 } from '../validators/course.validator';
 
 const router = Router();
 
 router.get('/categories', courseController.getCategories);
+
+router.get('/mine', authenticate, requireApprovedInstructor, courseController.listInstructorCourses);
+
+router.post(
+  '/',
+  authenticate,
+  requireApprovedInstructor,
+  validateRequest({ body: createCourseBodySchema }),
+  courseController.createCourse,
+);
 
 router.get(
   '/',

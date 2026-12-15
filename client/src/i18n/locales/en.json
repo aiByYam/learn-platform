@@ -46,6 +46,26 @@
     "unban": "Unban",
     "noUsers": "No users match your filters."
   },
+  "instructor": {
+    "coursesTitle": "Course Builder",
+    "coursesSubtitle": "Create a course draft and build your curriculum from here.",
+    "createCourseTitle": "Create a new course",
+    "createCourseSubtitle": "Approved instructors can create courses. New courses start as drafts.",
+    "courseTitle": "Course title",
+    "courseTitlePlaceholder": "e.g. Practical JavaScript Foundations",
+    "subtitle": "Subtitle",
+    "description": "Description",
+    "category": "Category",
+    "chooseCategory": "Choose a category",
+    "level": "Level",
+    "language": "Language",
+    "freeCourse": "This is a free course",
+    "createCourse": "Create course draft",
+    "courseCreated": "Course draft created successfully.",
+    "courseCreateError": "Unable to create the course. Please check the form and try again.",
+    "myCourses": "My courses",
+    "noCourses": "You have not created any courses yet."
+  },
   "theme": {
     "label": "Theme",
     "light": "Classic Light",

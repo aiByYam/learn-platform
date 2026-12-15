@@ -23,6 +23,70 @@ interface AdminUser extends AuthUser {
   counts: { enrollments: number; coursesTaught: number };
 }
 
+interface InstructorCourse {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  level: string;
+  language: string;
+  isFree: boolean;
+  price: number;
+  category: { id: string; name: string; nameMy: string };
+  _count: { sections: number; enrollments: number };
+}
+
+function InstructorCoursesSection() {
+  const { t } = useTranslation();
+  const [form, setForm] = useState({ title: '', subtitle: '', description: '', categoryId: '', level: 'BEGINNER', language: 'en', isFree: true, price: '0' });
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const categories = useQuery<{ categories: Array<{ id: string; name: string; nameMy: string }> }>({
+    queryKey: ['course-categories'],
+    queryFn: () => apiRequest('/api/courses/categories'),
+  });
+  const courses = useQuery<{ courses: InstructorCourse[] }>({
+    queryKey: ['instructor', 'courses'],
+    queryFn: () => apiRequest('/api/courses/mine'),
+  });
+
+  const createCourse = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setMessage(null);
+    setError(null);
+    try {
+      await apiRequest('/api/courses', { method: 'POST', body: JSON.stringify({ ...form, price: Number(form.price) }) });
+      setForm({ title: '', subtitle: '', description: '', categoryId: '', level: 'BEGINNER', language: 'en', isFree: true, price: '0' });
+      setMessage(t('instructor.courseCreated'));
+      await courses.refetch();
+    } catch {
+      setError(t('instructor.courseCreateError'));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader><CardTitle>{t('instructor.createCourseTitle')}</CardTitle><CardDescription>{t('instructor.createCourseSubtitle')}</CardDescription></CardHeader>
+        <CardContent>
+          {message ? <Alert variant="accent" className="mb-4"><CheckCircle2 className="h-4 w-4" /><AlertDescription>{message}</AlertDescription></Alert> : null}
+          {error ? <Alert variant="destructive" className="mb-4"><AlertDescription>{error}</AlertDescription></Alert> : null}
+          <form onSubmit={createCourse} className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2"><label className="text-sm font-medium">{t('instructor.courseTitle')}</label><input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" placeholder={t('instructor.courseTitlePlaceholder')} /></div>
+            <div className="space-y-2"><label className="text-sm font-medium">{t('instructor.subtitle')}</label><input value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" /></div>
+            <div className="space-y-2"><label className="text-sm font-medium">{t('instructor.category')}</label><select required value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">{t('instructor.chooseCategory')}</option>{(categories.data?.categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+            <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><label className="text-sm font-medium">{t('instructor.level')}</label><select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="BEGINNER">Beginner</option><option value="INTERMEDIATE">Intermediate</option><option value="ADVANCED">Advanced</option></select></div><div className="space-y-2"><label className="text-sm font-medium">{t('instructor.language')}</label><select value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="en">English</option><option value="my">မြန်မာ</option></select></div></div>
+            <div className="space-y-2 md:col-span-2"><label className="text-sm font-medium">{t('instructor.description')}</label><textarea required minLength={20} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="min-h-32 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" /></div>
+            <div className="flex items-center gap-3"><input id="isFree" type="checkbox" checked={form.isFree} onChange={(e) => setForm({ ...form, isFree: e.target.checked })} /><label htmlFor="isFree" className="text-sm font-medium">{t('instructor.freeCourse')}</label>{!form.isFree ? <input type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="h-9 w-28 rounded-md border border-input bg-background px-3 text-sm" /> : null}</div>
+            <div className="flex justify-end"><Button type="submit">{t('instructor.createCourse')}</Button></div>
+          </form>
+        </CardContent>
+      </Card>
+      <Card><CardHeader><CardTitle>{t('instructor.myCourses')}</CardTitle></CardHeader><CardContent><div className="space-y-3">{courses.data?.courses.map((course) => <div key={course.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"><div><p className="font-semibold">{course.title}</p><p className="text-xs text-muted-foreground">{course.category.name} · {course._count.sections} sections · {course._count.enrollments} learners</p></div><Badge variant="secondary">{course.status}</Badge></div>)}{!courses.data?.courses.length && !courses.isLoading ? <p className="text-sm text-muted-foreground">{t('instructor.noCourses')}</p> : null}</div></CardContent></Card>
+    </div>
+  );
+}
+
 function AdminUsersSection() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -97,6 +161,10 @@ export function DashboardHomePage() {
 
   if (user.role === 'ADMIN' && searchParams.get('section') === 'users') {
     return <AppShell><div className="mx-auto max-w-7xl space-y-6"><div><h1 className="text-2xl font-bold tracking-tight">{t('admin.title')}</h1><p className="mt-1 text-sm text-muted-foreground">{t('admin.subtitle')}</p></div><AdminUsersSection /></div></AppShell>;
+  }
+
+  if (user.role === 'INSTRUCTOR' && searchParams.get('section') === 'courses' && user.instructorStatus === 'APPROVED') {
+    return <AppShell><div className="mx-auto max-w-6xl space-y-6"><div><h1 className="text-2xl font-bold tracking-tight">{t('instructor.coursesTitle')}</h1><p className="mt-1 text-sm text-muted-foreground">{t('instructor.coursesSubtitle')}</p></div><InstructorCoursesSection /></div></AppShell>;
   }
 
   const upcomingDescription =

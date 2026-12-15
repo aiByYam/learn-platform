@@ -3,7 +3,7 @@ import { courseService } from '../services/course.service';
 import { studentService } from '../services/student.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { sendSuccess } from '../utils/response';
-import type { CourseQueryInput, CreateReviewInput } from '../validators/course.validator';
+import type { CourseQueryInput, CreateCourseInput, CreateReviewInput } from '../validators/course.validator';
 
 export const courseController = {
   getCategories: asyncHandler(async (_req: Request, res: Response) => {
@@ -16,6 +16,16 @@ export const courseController = {
       req.query as unknown as CourseQueryInput,
     );
     sendSuccess(res, result);
+  }),
+
+  listInstructorCourses: asyncHandler(async (req: Request, res: Response) => {
+    const courses = await courseService.listInstructorCourses(req.user!.id);
+    sendSuccess(res, { courses });
+  }),
+
+  createCourse: asyncHandler(async (req: Request, res: Response) => {
+    const course = await courseService.createCourse(req.user!.id, req.body as CreateCourseInput);
+    sendSuccess(res, { course }, 201, 'Course draft created');
   }),
 
   getCourseBySlug: asyncHandler(async (req: Request, res: Response) => {
